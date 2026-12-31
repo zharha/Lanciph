@@ -1,0 +1,215 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>言語解読帳</title>
+<meta name="claude:search" content="例文と訳から形態素の意味を推理して解く言語解読パズル。実在の言語と人工言語の問題を難易度LV1〜LV10で2000問収録。言語学オリンピック風のクイズゲーム。">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17233b;--sub:#5c6880;--ac:#2546b8;--line:#c6cedb;--ok:#14764a;--ng:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121927;--card:#1b2436;--ink:#e8ecf5;--sub:#9aa6bd;--ac:#8fa8ff;--line:#35415a;--ok:#5fd09a;--ng:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121927;--card:#1b2436;--ink:#e8ecf5;--sub:#9aa6bd;--ac:#8fa8ff;--line:#35415a;--ok:#5fd09a;--ng:#ff8a80;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 40px}h1{font:700 28px serif;margin:0 0 8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}.on,.go{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:var(--card)}td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;width:50%}
+td:first-child{font:19px/1.6 serif;color:var(--ac)}
+.q{font:24px serif;margin:6px 0}input{width:100%;font:20px serif}small{color:var(--sub)}#res{font-weight:700}
+:root:root{--bg:#17122b;--card:#261e47;--ink:#f5efdc;--sub:#b6acd6;--ac:#ffc247;--line:#534689;--ok:#5ee0a0;--ng:#ff7583;color-scheme:dark}
+body{min-height:100vh}button{font-weight:700;border-width:2px;border-radius:12px;box-shadow:0 4px 0 var(--line)}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.5}
+table{border:3px solid var(--line);border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden}.q{border:3px solid var(--ac);border-radius:14px;padding:14px;text-align:center;background:var(--card)}
+#hud{display:flex;justify-content:space-between;font-weight:700;font-size:18px}#hp{color:var(--ng);font-size:28px;letter-spacing:4px;line-height:1}
+#map{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}#map span{text-align:center;font-size:12px;border:2px solid var(--line);border-radius:6px}#map .done{background:var(--line)}#map .now{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700}
+#ov{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;padding:24px;gap:14px;z-index:5}#ov[hidden]{display:none}#ov h2{font:700 40px serif;color:var(--ac);margin:0}#ov p{margin:0;white-space:pre-line}
+#pop{position:fixed;top:40%;left:0;right:0;text-align:center;font:900 44px serif;pointer-events:none;opacity:0;text-shadow:0 4px 12px #000}
+#pop.run{animation:pop 1.1s}@keyframes pop{0%{opacity:0;transform:scale(2)}20%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-30px)}}
+main.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){#pop.run,main.shake{animation-duration:.01s}#pop.run{animation-duration:1s;transform:none}}
+h1,main>small{display:none}main{padding:8px 10px 16px}body{font-size:14px;line-height:1.4}button,select,input{padding:6px 8px}
+#hud{font-size:15px}#hp{font-size:20px}#map{margin:4px 0}#head{margin:4px 0;font-size:12px}
+#ex{display:block;max-height:34vh;overflow-y:auto}#ex tbody{display:table;width:100%}td{padding:4px 8px}td:first-child{font-size:16px}
+.q{font-size:18px;padding:6px;margin:6px 0}input{font-size:17px}.row{margin:6px 0;gap:5px}#note,#res{margin:4px 0}details{margin:4px 0}
+</style></head><body><div id="ov"><h2>言語解読帳</h2><p id="ovt"></p><button class="go" id="start"></button><button id="reset">最初から始める</button></div><div id="pop" aria-hidden="true"></div>
+<main><div id="hud"><span id="hp"></span><span id="sc"></span></div><div id="map"></div>
+<h1>言語解読帳</h1><small>例文を見比べて、どの部分が何を意味するかを推理しよう。</small>
+<p id="head"></p><table id="ex"></table><p id="note"></p><details><summary>この言語の解説</summary><p id="about"></p></details><p class="q" id="q"></p><div id="ans"></div>
+<div class="row"><button class="go" id="chk">答え合わせ</button><button id="hint">ヒント</button><button id="give">正解を見る</button><button class="go" id="again" hidden>最初からやり直す</button></div><p id="res" aria-live="polite"></p>
+</main><script>
+const W=s=>s.split(' '),cap=s=>s[0].toUpperCase()+s.slice(1),join=(...a)=>cap(a.filter(x=>x).join(' '))+'.';
+const P=['私は','あなたは','彼は','私たちは'];
+// 動詞: [日本語(現在|過去|否定語幹), 目的語番号, 言語の形...]
+const L=[
+{n:'トキポナ(人工言語)',h:'主語のあとの小さな語や、否定の語の位置に注目。時制はありません。',s:P.slice(0,3),t:[0],
+ o:'kili:果物 soweli:動物 tomo:家 pan:パン telo:水',v:[['食べる|食べた|食べ','03','moku'],['見る|見た|見','01234','lukin'],['持っている|持っていた|持ってい','01234','jo'],['作る|作った|作ら','23','pali']],
+ f:(s,v,o,t,g)=>join(['mi','sina','ona li'][s],v[2],g&&'ala','e',o)},
+{n:'エスペラント(人工言語)',h:'語尾に注目。目的語にはいつも同じ文字が付きます。',s:P,t:[0,1,2],
+ o:'pomon:りんごを panon:パンを hundon:犬を domon:家を libron:本を fiŝon:魚を',v:[['食べる|食べた|食べ','015','manĝ'],['見る|見た|見','012345','vid'],['持っている|持っていた|持ってい','012345','hav'],['作る|作った|作ら','13','far']],
+ f:(s,v,o,t,g)=>join(W('mi vi li ni')[s],g&&'ne',v[2]+W('as is os')[t],o)},
+{n:'インドネシア語',h:'単語は変化しません。動詞の前の語が時制や否定を表します。',s:P,t:[0,1,2],x:(t,g)=>t==1&&g,
+ o:'apel:りんごを roti:パンを buku:本を rumah:家を ikan:魚を anjing:犬を',v:[['食べる|食べた|食べ','014','makan'],['見る|見た|見','012345','melihat'],['買う|買った|買わ','012345','membeli'],['探す|探した|探さ','012345','mencari']],
+ f:(s,v,o,t,g)=>join(W('saya kamu dia kami')[s],g&&'tidak',['','sudah','akan'][t],v[2],o)},
+{n:'スワヒリ語',h:'動詞は1語に主語・時制・語幹が詰まっています。否定では形が大きく変わります。',s:P,t:[0,1,2],
+ o:'kitabu:本を nyumba:家を gari:車を tunda:果物を kiti:椅子を',v:[['見る|見た|見','01234','ona'],['買う|買った|買わ','01234','nunua'],['好む|好んだ|好ま','01234','penda'],['読む|読んだ|読ま','0','soma']],
+ f:(s,v,o,t,g)=>{let r=v[2],p=(g?W('si hu ha hatu'):W('ni u a tu'))[s];return join(p+(g?['',"ku",'ta'][t]:W('na li ta')[t])+(g&&!t?r.slice(0,-1)+'i':r),o)}},
+{n:'トルコ語',h:'語尾は「否定+時制+人称」の順。音に合わせて少し形が変わります。',s:P,t:[0,1,2],
+ o:'kitap:本を elma:りんごを masa:机を mektup:手紙を cam:ガラスを',v:[['買う|買った|買わ','012','al'],['書く|書いた|書か','03','yaz'],['壊す|壊した|壊さ','24','kır']],
+ f:(s,v,o,t,g)=>{let r=v[2],w;if(t==0)w=(g?r+'mıyor':r+'ıyor')+['um','sun','','uz'][s];else if(t==1)w=r+(g?'ma':'')+'d'+['ım','ın','ı','ık'][s];else w=r+(g?'may':'')+['acağım','acaksın','acak','acağız'][s];return join(o,w)}},
+{n:'ケチュア語(クスコ)',h:'「私たち」は聞き手を含む形。否定は2か所に印が出ます。',s:['私は','あなたは','彼は','私たちは'],t:[0,1,2],
+ o:'allqu:犬を wasi:家を t\'anta:パンを challwa:魚を',v:[['見る|見た|見','0123','riku'],['探す|探した|探さ','0123','maska'],['買う|買った|買わ','0123','ranti'],['欲しがる|欲しがった|欲しがら','0123','muna']],
+ f:(s,v,o,t,g)=>{let e=[W('ni nki n nchik'),W('rqani rqanki rqan rqanchik'),W('saq nki nqa sun')][t][s];let r=v[2]=='muna'&&true?'muna':v[2];return join(g&&'mana',o+'ta',r+e+(g?'chu':''))}},
+{n:'ハンガリー語',h:'主語の代名詞は省かれ、動詞の語尾が人を示します。',s:P,t:[0,1],
+ o:'almát:りんごを kutyát:犬を házat:家を könyvet:本を',v:[['見る|見た|見','0123','látok látsz lát látunk','láttam láttál látott láttunk'],['買う|買った|買わ','0123','veszek veszel vesz veszünk','vettem vettél vett vettünk'],['探す|探した|探さ','0123','keresek keresel keres keresünk','kerestem kerestél keresett kerestünk'],['描く|描いた|描か','0123','rajzolok rajzolsz rajzol rajzolunk','rajzoltam rajzoltál rajzolt rajzoltunk']],
+ f:(s,v,o,t,g)=>join(g&&'nem',W(v[2+t])[s],'egy',o)},
+{n:'フィンランド語',h:'否定では、否定の語のほうが人称で変化します。',s:P,t:[0,1],
+ o:'koiraa:犬を kissaa:猫を miestä:男の人を lasta:子供を',v:[['愛する|愛した|愛さ','0123','rakastan rakastat rakastaa rakastamme','rakastin rakastit rakasti rakastimme','rakasta rakastanut rakastaneet'],['待つ|待った|待た','0123','odotan odotat odottaa odotamme','odotin odotit odotti odotimme','odota odottanut odottaneet'],['見る|見た|見','0123','katson katsot katsoo katsomme','katsoin katsoit katsoi katsoimme','katso katsonut katsoneet'],['助ける|助けた|助け','0123','autan autat auttaa autamme','autoin autoit auttoi autoimme','auta auttanut auttaneet']],
+ f:(s,v,o,t,g)=>{let n=W(v[4]);return join(s==2&&'hän',g?W('en et ei emme')[s]:W(v[2+t])[s],g&&n[t?(s==3?2:1):0],o)}},
+{n:'ラテン語',h:'語順は「目的語・(否定)・動詞」。「過去」は「〜していた」の形です。',s:P,t:[0,1,2],
+ o:'canem:犬を puerum:少年を puellam:少女を equum:馬を rosam:バラを',v:[['愛する|愛した|愛さ','01234','am a'],['呼ぶ|呼んだ|呼ば','0123','voc a'],['運ぶ|運んだ|運ば','01234','port a'],['見る|見た|見','01234','vid e']],
+ f:(s,v,o,t,g)=>{let[r,c]=W(v[2]),w;if(t==0)w=s==0?r+(c=='e'?'eo':'o'):r+c+['','s','t','mus'][s];else if(t==1)w=r+c+'ba'+['m','s','t','mus'][s];else w=r+c+'b'+['o','is','it','imus'][s];return join(o,g&&'non',w)}},
+{n:'アラビア語(ローマ字)',h:'人称は語の前にも後にも出ます。否定の語は時制で変わります。「あなた」は男性形。',s:P,t:[0,1,2],
+ o:'kitāban:本を risālatan:手紙を bāban:扉を nāfidhatan:窓を qalaman:ペンを kursiyyan:椅子を',v:[['書く|書いた|書か','01','ktubu katab'],['開ける|開けた|開け','023','ftaḥu fataḥ'],['壊す|壊した|壊さ','2345','ksiru kasar'],['洗う|洗った|洗わ','245','ghsilu ghasal']],
+ f:(s,v,o,t,g)=>{let[i,p]=W(v[2]),pre=W('a ta ya na')[s],past=p+W('tu ta a nā')[s];if(t==1)return join(g&&'mā',past,o);if(t==0)return join(g&&'lā',pre+i,o);return g?join('lan',pre+i.slice(0,-1)+'a',o):join('sa'+pre+i,o)}},
+{n:'アイヌ語',h:'「ku=」のような印が人を示します。「私たち」は聞き手を含みません。',s:P,t:[0],
+ o:'cep:魚を kam:肉を seta:犬を cise:家を kina:草を',v:[['食べる|食べた|食べ','01','e'],['見る|見た|見','01234','nukar'],['持っている|持っていた|持ってい','01234','kor'],['買う|買った|買わ','01234','hok']],
+ f:(s,v,o,t,g)=>join(o,g&&'somo',['ku=','e=','','ci='][s]+v[2])},
+{n:'ハワイ語',h:'動詞が前に来ます。時制は動詞の前後の小さな語で表します。',s:P,t:[0,1,2],neg:0,
+ o:'iʻa:魚を poi:ポイを puke:本を niu:ココナッツを moa:鶏を',v:[['食べる|食べた|食べ','014','ʻai'],['見る|見た|見','01234','ʻike'],['欲しがる|欲しがった|欲しがら','01234','makemake'],['買う|買った|買わ','01234','kūʻai']],
+ f:(s,v,o,t)=>join(['Ke','Ua','E'][t],v[2],['nei','','ana'][t],W('au ʻoe ia kākou')[s],'i ka',o)},
+{n:'マオリ語',h:'文の最初の語が時を表します。',s:P,t:[0,1,2],neg:0,
+ o:'ika:魚を āporo:りんごを parāoa:パンを pukapuka:本を',v:[['食べる|食べた|食べ','012','kai'],['見る|見た|見','0123','kite'],['欲しがる|欲しがった|欲しがら','0123','hiahia'],['買う|買った|買わ','0123','hoko']],
+ f:(s,v,o,t)=>join(['Kei te','I','Ka'][t],v[2],W('au koe ia tātou')[s],'i te',o)},
+{n:'マダガスカル語',h:'主語は文の最後。時制は動詞の頭の1文字に出ます。',s:P,t:[0,1,2],
+ o:'trondro:魚を mofo:パンを paoma:りんごを boky:本を',v:[['食べる|食べた|食べ','012','ihinana'],['買う|買った|買わ','0123','ividy'],['見る|見た|見','0123','ijery'],['探す|探した|探さ','0123','itady']],
+ f:(s,v,o,t,g)=>join(g&&'tsy',W('m n h')[t]+v[2],o,W('aho ianao izy isika')[s])},
+{n:'バスク語',h:'動詞は本体と助動詞に分かれます。否定では語順が変わります。',s:P,t:[0,1,2],
+ o:'arraina:魚を sagarra:りんごを ogia:パンを liburua:本を etxea:家を',v:[['食べる|食べた|食べ','012','jaten jan jango'],['見る|見た|見','01234','ikusten ikusi ikusiko'],['買う|買った|買わ','01234','erosten erosi erosiko']],
+ f:(s,v,o,t,g)=>{let a=W('dut duzu du dugu')[s],w=W(v[2])[t];return g?join('ez',a,o,w):join(o,w,a)}},
+{n:'ナワトル語',h:'未来は語の最後に印が付きます。「in」は名詞の前に置く語です。',s:P.slice(0,3),t:[0,2],
+ o:'nacatl:肉を tlaxcalli:トルティーヤを michin:魚を xōchitl:花を',v:[['食べる|食べた|食べ','012','niccua ticcua quicua'],['買う|買った|買わ','0123','niccōhua ticcōhua quicōhua'],['愛する|愛した|愛さ','0123','nictlazohtla tictlazohtla quitlazohtla']],
+ f:(s,v,o,t,g)=>{let w=W(v[2])[s];if(t)w=w.replace(/cua$/,'cuā')+'z';return join(g&&'ahmo',w,'in',o)}},
+{n:'グアラニー語',h:'人称は動詞の頭。否定は語の前と後ろの両方に印が付きます。',s:P,t:[0,2],x:(t,g)=>t&&g,
+ o:'jagua:犬を mbarakaja:猫を óga:家を kuatia:紙を',v:[['見る|見た|見','0123','ahecha rehecha ohecha jahecha'],['買う|買った|買わ','0123','ajogua rejogua ojogua jajogua']],
+ f:(s,v,o,t,g)=>{let w=W(v[2])[s];return join(g?['nd','nde','nd','nda'][s]+w.slice(0,-1)+'ái':w+(t?'ta':''),o)}}];
+L.push(
+{n:'リンガラ語',h:'動詞の頭が人、その次が時。否定の語は文の最後です。',s:P,t:[0,1,2],o:'buku:本を mbisi:魚を mapa:パンを ndako:家を',v:[['買う|買った|買わ','0123','somba'],['探す|探した|探さ','0123','luka'],['見る|見た|見','0123','tala'],['売る|売った|売ら','0123','teka']],f:(s,v,o,t,g)=>join(W('na o a to')[s]+['zo','','ko'][t]+v[2]+(t==1?'ki':''),o,g&&'te')},
+{n:'台湾語(白話字)',h:'単語は形を変えず、動詞の前の小さな語が意味を足します。',s:P,t:[0,2],x:(t,g)=>t&&g,o:'hî:魚を pn̄g:ご飯を chheh:本を chhù:家を',v:[['食べる|食べた|食べ','01','chia̍h'],['買う|買った|買わ','0123','bé'],['見る|見た|見','0123','khòaⁿ'],['探す|探した|探さ','0123','chhōe']],f:(s,v,o,t,g)=>join(W('góa lí i lán')[s],g&&'m̄',t&&'beh',v[2],o)},
+{n:'トク・ピシン(パプアニューギニア)',h:'英語に由来する単語が多いですが、文法は独特です。',s:P,t:[0,1,2],o:'pis:魚を bret:パンを buk:本を haus:家を dok:犬を',v:[['食べる|食べた|食べ','01','kaikai'],['見る|見た|見','01234','lukim'],['買う|買った|買わ','01234','baim'],['探す|探した|探さ','01234','painim']],f:(s,v,o,t,g)=>join(t==2&&'bai',W('mi yu em yumi')[s],s==2&&'i',g&&'no',t==1&&'bin',v[2],o)},
+{n:'グリーンランド語(イヌイット)',h:'1語の中に動作・否定・人称が詰まっています。',s:P,t:[0],o:'maani:ここで ullumi:今日',v:[['食べる|食べた|食べ','01','nerivunga nerivutit nerivoq nerivugut','nerinngilanga nerinngilatit nerinngilaq nerinngilagut'],['眠る|眠った|眠ら','01','sinippunga sinipputit sinippoq sinippugut','sininngilanga sininngilatit sininngilaq sininngilagut'],['歩く|歩いた|歩か','01','pisuppunga pisupputit pisuppoq pisuppugut','pisunngilanga pisunngilatit pisunngilaq pisunngilagut'],['読む|読んだ|読ま','01','atuarpunga atuarputit atuarpoq atuarpugut','atuanngilanga atuanngilatit atuanngilaq atuanngilagut']],f:(s,v,o,t,g)=>join(o,W(v[2+g])[s])});
+L.push({n:'ニヴフ語',h:'「家」の最初の子音は、前の語の終わりの音で変わります。',s:['私の父の','彼の','冬の','犬の'],t:[0],neg:0,o:'_:家 -toX:家へ',v:[['(述語なし)||','01','']],f:(s,v,o)=>join(["n'ytk",'ja','tolf','qan'][s],['raf','raf','taf','daf'][s]+(o=='_'?'':o))});
+L.push(
+{n:'アルバニア語',h:'動詞は人と時で形が変わります。未来は2語の目印が付きます。',s:P,t:[0,1,2],o:'libër:本を mollë:りんごを shtëpi:家を qen:犬を',v:[['読む|読んだ|読ま','0','lexoj lexon lexon lexojmë','lexova lexove lexoi lexuam','lexoj lexosh lexojë lexojmë'],['買う|買った|買わ','0123','blej blen blen blejmë','bleva bleve bleu blemë','blej blesh blejë blejmë'],['見る|見た|見','0123','shoh sheh sheh shohim','pashë pe pa pamë','shoh shohësh shohë shohim'],['探す|探した|探さ','0123','kërkoj kërkon kërkon kërkojmë','kërkova kërkove kërkoi kërkuam','kërkoj kërkosh kërkojë kërkojmë']],f:(s,v,o,t,g)=>join(W('unë ti ai ne')[s],g&&'nuk',t==2&&'do të',W(v[2+t])[s],'një',o)},
+{n:'チベット語(ラサ方言)',h:'文末は時だけでなく、主語が自分側かどうかでも変わります。',s:['私は','私たちは','彼は'],t:[1,2],neg:0,o:'deb:本を kha_lag:ご飯を yi_ge:手紙を shing_tog:果物を',v:[['買う|買った|買わ','013','nyos nyo'],['作る|作った|作ら','01','bzos bzo'],['食べる|食べた|食べ','13','bzas za'],['書く|書いた|書か','2','bris bri']],f:(s,v,o,t)=>join(W('ngas ngatshos khos')[s],o.replace('_',' '),W(v[2])[t-1],t==1?'pa':'gi',s==2?'red':'yin')});
+const A=[
+'2001年にソニア・ラングが発表した人工言語。ごく少ない単語を組み合わせて意味を表します。',
+'1887年にザメンホフが発表した国際補助語。例外の少ない規則的な文法が特徴です。',
+'インドネシアの国語。オーストロネシア語族で、マレー語がもとになっています。',
+'東アフリカの広い地域で共通語として使われるバントゥー系の言語です。',
+'テュルク諸語の一つ。語尾を次々につなげる膠着語で、母音調和があります。',
+'アンデス地方の先住民言語で、インカ帝国の共通語だった言語の仲間です。',
+'ウラル語族。周りのインド・ヨーロッパ系の言語とは系統が違います。',
+'ウラル語族の言語。名詞の格がとても多いことで知られます。',
+'古代ローマの言語。フランス語やスペイン語などの祖先です。',
+'セム語派。子音の骨組みに母音や接辞を組み合わせて語を作ります。ここでは標準アラビア語です。',
+'北海道・樺太・千島などで話されてきた言語。系統は分かっておらず、深刻な消滅の危機にあります。',
+'ハワイの先住民の言語。ポリネシア語群で、復興運動が進んでいます。',
+'ニュージーランドの先住民の言語で、ポリネシア語群の一つです。',
+'アフリカの島国の言語ですが、ボルネオ島の言語に近いオーストロネシア語族です。',
+'スペインとフランスの境の地域の言語。周囲のどの言語とも系統関係が確認されていません。',
+'アステカで話された言語の仲間。ここでは古典ナワトル語です。',
+'パラグアイの公用語の一つになっている南米の先住民言語です。',
+'コンゴ川流域で共通語として使われるバントゥー系の言語です。',
+'台湾で話される閩南語系の中国語。声調があり、白話字はローマ字の表記法です。',
+'英語をもとに生まれたクレオール言語で、パプアニューギニアの主要な共通語です。',
+'グリーンランドのイヌイットの言語。非常に長い単語を作る複統合語です。ここでは西グリーンランド語です。',
+'ロシアのアムール川下流とサハリンの言語。系統は分かっておらず、語の最初の子音が交替するのが特徴です。',
+'アルバニアやコソボなどの言語。インド・ヨーロッパ語族の中で独立した一枝です。',
+'チベットのラサの話し言葉。表記はワイリー式で、綴りを写したものなので実際の発音とは大きく違います。'];
+L.forEach(l=>l.o=W(l.o).map(x=>x.split(':')));
+
+function rng(a){return()=>(a=(a*48271)%2147483647)/2147483647}
+const mix=(a,r)=>{for(let i=a.length-1;i>0;i--){let j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const all=L.map(l=>{let a=[];l.s.forEach((_,s)=>l.v.forEach((v,i)=>[...v[1]].forEach(o=>l.t.forEach(t=>(l.neg===0?[0]:[0,1]).forEach(g=>{if(!(l.x&&l.x(t,g)))a.push([s,i,+o,t,g])})))));return a});
+const feats=x=>x.map((v,i)=>i+':'+v);
+function jp(l,[s,v,o,t,g]){let[a,b,n]=l.v[v][0].split('|'),w=[g?n+'ない':a,g?n+'なかった':b,g?n+'ないだろう':a+'だろう'][t];return[l.s[s],l.o[o][1],w]}
+const ja=(l,x)=>jp(l,x).join('').replace('(述語なし)','');
+const tx=(l,x)=>l.f(x[0],l.v[x[1]],l.o[x[2]][0],x[3],x[4]);
+const HARD=['チベット','グリーンランド','トルコ','フィンランド','ラテン','アラビア','バスク','ナワトル','グアラニー'];
+const poolOf=(li,lv)=>all[li].filter(x=>x[3]<(lv<3?1:lv<6?2:3)&&(lv>3||!x[4]));
+const PER=200,TOTAL=10;
+function make(lv,n){
+ let langs=L.map((_,i)=>i).filter(i=>lv>3||!HARD.some(h=>L[i].n.startsWith(h)));
+ mix(langs,rng(lv*331+7));
+ let li=langs[n%langs.length],l=L[li],pool=poolOf(li,lv),target=mix([...pool],rng(lv*1009+li*77+1))[(n/langs.length|0)%pool.length];
+ let vary=[0,1,2,3,4].filter(i=>pool.some(x=>x[i]!=pool[0][i])),pick=x=>vary.map(i=>i+':'+x[i]),tf=pick(target),ex=[],rest=mix(pool.filter(x=>x!==target),rng(lv*7919+n*31+5));
+ const score=set=>{let fs=set.map(feats),sig=tf.map(f=>fs.map(x=>+x.includes(f)).join('')),c=0;sig.forEach(s=>{let k=s.split('1').length-1;c+=Math.min(k,2)*3+(s.includes('0')?2:0)});return c+new Set(sig).size*4};
+ while(ex.length<12&&!(score(ex)>=tf.length*12&&ex.length>=8-(lv>>1))){let best,b=-1;for(const x of rest.slice(0,120)){if(ex.includes(x))continue;let v=score([...ex,x]);if(v>b){b=v;best=x}}if(!best)break;ex.push(best)}
+ return{l,li,pool,target,ex:mix(ex,rng(n+lv)),rev:((n+lv)%2)==0}}
+
+let st={i:0,ok:{},life:3},p,busy=false;
+const hearts=()=>'♥'.repeat(st.life)+'♡'.repeat(3-st.life);
+try{st=JSON.parse(localStorage.getItem('kd3'))||st}catch(e){}
+st.i%=10;
+const $=id=>document.getElementById(id),save=()=>{try{localStorage.setItem('kd3',JSON.stringify(st))}catch(e){}};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/ⁿ/g,'n').replace(/[.。’'‘ʻ]/g,'').replace(/\s+/g,' ').trim();
+function show(){
+ let i=st.i,lv=i%10+1;p=make(lv,Math.random()*PER|0);const{l,pool,target,ex,rev}=p;
+ $('head').textContent=`${i+1} / ${TOTAL}問目 LV${lv} ${l.n} ライフ ${hearts()}`;
+ busy=false;['chk','hint','give'].forEach(k=>$(k).disabled=false);$('again').hidden=true;
+ $('ex').innerHTML=ex.map(x=>`<tr><td>${tx(l,x)}</td><td>${ja(l,x)}。</td></tr>`).join('');
+ $('note').textContent='';$('res').textContent='';
+ if(rev){$('q').textContent=ja(l,target)+'。';
+  $('ans').innerHTML='<small>この文を例文の言語に訳してください(大文字・記号つき文字は省略可)。</small><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false">';
+  $('in').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)check()}}
+ else{$('q').textContent=tx(l,target);
+  let names=['主語・持ち主','目的語など','述語'];
+  $('ans').innerHTML='<small>日本語訳を組み立ててください。</small><div class="row">'+names.map((h,k)=>`<select aria-label="${h}"><option value="">${h}</option>${[...new Set(all[p.li].map(x=>jp(l,x)[k]))].sort().map(x=>`<option>${x}</option>`).join('')}</select>`).join('')+'</div>'}
+ scrollTo(0,0)}
+const say=(t,c)=>{$('res').textContent=t;$('res').style.color=c};
+const lock=()=>{busy=true;['chk','hint','give'].forEach(k=>$(k).disabled=true)};
+function advance(ms){lock();if(st.i+1<TOTAL){st.i++;save();setTimeout(show,ms)}else{say('全問クリアです!','var(--ok)');st={i:0,ok:{},life:3};save();$('again').hidden=false}}
+function miss(msg,reveal){
+ st.life--;$('head').textContent=$('head').textContent.replace(/[♥♡]+/,hearts());
+ const ans='正解: '+(p.rev?tx(p.l,p.target):ja(p.l,p.target)+'。');
+ if(st.life<1){say(`ゲームオーバー(${st.i+1}問目)。${ans}`,'var(--ng)');lock();st={i:0,ok:{},life:3};save();$('again').hidden=false;return}
+ if(reveal){say(ans,'var(--ink)');save();lock();setTimeout(show,4000)}else{say(msg,'var(--ng)');save()}
+}
+function check(){
+ if(busy)return;
+ const{l,target,rev}=p;
+ if(rev?!$('in').value.trim():[...document.querySelectorAll('#ans select')].some(s=>!s.value)){say('答えを入力してから押してください。','var(--ink)');return}
+ let ok=rev?norm($('in').value)==norm(tx(l,target)):[...document.querySelectorAll('#ans select')].every((s,k)=>s.value==jp(l,target)[k]);
+ if(ok){say('正解です!','var(--ok)');advance(1200)}else miss('違います。ライフが1つ減りました。もう一度考えてみてください。')
+}
+$('chk').onclick=check;
+$('hint').onclick=()=>$('note').textContent=p.l.h;
+$('give').onclick=()=>{if(!busy)miss('',true)};
+let ac,best=0;try{best=+localStorage.getItem('kdbest')||0}catch(e){}
+const beep=(notes,type)=>{try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.09;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+const fx=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+const pop=(t,c)=>{$('pop').textContent=t;$('pop').style.color=c;fx($('pop'),'run')};
+function hud(){
+ $('about').textContent=A[p.li];$('hp').textContent=hearts();$('sc').textContent=`${st.score||0}点${st.combo>1?` ${st.combo}コンボ`:''}`;
+ const n=st.i%10;$('map').innerHTML=Array.from({length:10},(_,k)=>`<span class="${k<n?'done':k==n?'now':''}">${k+1}</span>`).join('');
+}
+const show0=show,adv0=advance,miss0=miss;
+show=()=>{show0();$('head').textContent=$('head').textContent.replace(/ ライフ.*/,'');hud()};
+advance=ms=>{
+ if(ms==1200){st.combo=(st.combo||0)+1;const lv=st.i%10+1,got=lv*100+(st.combo-1)*50;st.score=(st.score||0)+got;
+  if(st.score>best){best=st.score;try{localStorage.setItem('kdbest',best)}catch(e){}}
+  const bonus=false;
+  pop(bonus?'ステージ制覇!ライフ回復':`解読成功 +${got}`,'var(--ok)');beep([523,659,784,1047],'triangle');hud()}
+ const last=st.i+1>=TOTAL,score=st.score||0,life=hearts();
+ adv0(ms);
+ if(last)setTimeout(()=>overlay(`ゲームクリア!\n10問すべて解読成功\nスコア ${score}点 残りライフ ${life}\nベスト ${best}点`,'もう一度挑戦する'),1200)};
+miss=(msg,reveal)=>{
+ const score=st.score||0,at=st.i+1,over=st.life<=1;st.combo=0;
+ miss0(msg,reveal);fx(document.querySelector('main'),'shake');beep([220,160],'sawtooth');hud();
+ if(over){const ans=$('res').textContent.replace(/^.*?正解: /,'正解: ');
+  setTimeout(()=>overlay(`ゲームオーバー\n到達 ${at}問目 スコア ${score}点\nベスト ${best}点\n${ans}`,'もう一度挑戦する'),700)}
+ else pop('ミス!','var(--ng)')};
+function overlay(text,label){$('ovt').textContent=text;$('start').textContent=label;$('reset').hidden=!(st.i||st.score||st.life<3);$('ov').hidden=false;document.querySelector('main').inert=true}
+$('start').onclick=()=>{$('ov').hidden=true;document.querySelector('main').inert=false;beep([392,523,784],'square');show()};
+$('again').onclick=show;
+$('reset').onclick=()=>{st={i:0,ok:{},life:3};save();$('start').click()};
+show();
+overlay(`例文から未知の言語を解読せよ。\nライフは3つ。連続正解で得点アップ、\nLV1からLV10まで10問正解でクリア。\nベスト ${best}点`,st.i?`${st.i+1}問目から続ける`:'冒険をはじめる');
+</script></body></html>
